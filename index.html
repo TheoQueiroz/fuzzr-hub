@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fuzzr Hub</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        --bg: #0f172a;
+        --bg-light: #f8fafc;
+        --accent: #38bdf8;
+        --text: #0f172a;
+        --text-light: #e2e8f0;
+        --shadow: 0 20px 45px -20px rgba(15, 23, 42, 0.4);
+        --header-height: 76px;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        background: linear-gradient(180deg, var(--bg) 0%, #020617 100%);
+        color: var(--text-light);
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding-top: var(--header-height);
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+
+      header {
+        width: 100%;
+        backdrop-filter: blur(10px);
+        background: rgba(15, 23, 42, 0.85);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+      }
+
+      .header-content {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      h1 {
+        font-size: clamp(1.5rem, 2vw + 1rem, 2.25rem);
+        margin: 0;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      h1::before {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 15px var(--accent);
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      nav a {
+        color: inherit;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 0.55rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        transition: transform 0.2s ease, border 0.2s ease, background 0.2s ease;
+      }
+
+      nav a:hover,
+      nav a:focus-visible,
+      nav a.active {
+        border-color: rgba(148, 163, 184, 0.3);
+        background: rgba(56, 189, 248, 0.2);
+        outline: none;
+        transform: translateY(-1px);
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        padding: 0;
+        overflow: hidden;
+        height: calc(100vh - var(--header-height));
+        height: calc(100dvh - var(--header-height));
+      }
+
+      .frame-container {
+        flex: 1;
+        position: relative;
+        background: rgba(15, 23, 42, 0.75);
+        border-top: 1px solid rgba(148, 163, 184, 0.15);
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: var(--bg-light);
+      }
+
+      footer {
+        padding: 2rem 1.5rem 3rem;
+        text-align: center;
+        color: rgba(148, 163, 184, 0.7);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 720px) {
+        nav {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .header-content {
+          flex-direction: column;
+          text-align: center;
+        }
+
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-content">
+        <h1>Fuzzr Hub</h1>
+        <nav aria-label="Navegação principal">
+          <a data-page="ampli" href="https://resonanz.com.br/login">Ampli By Fuzzr</a>
+          <a data-page="tailor" href="https://tailordash.netlify.app/">Tailor Made</a>
+          <a data-page="dashboard" href="https://theoqueiroz.github.io/dashboard/">Dashboard</a>
+          <a data-page="funil" href="https://ampli-984923560008.us-central1.run.app/">Funil</a>
+          <a href="https://www.fuzzr.com.br/" target="_blank" rel="noopener noreferrer">Fuzzr ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="frame-container">
+        <iframe
+          id="hub-frame"
+          title="Visualização da página selecionada"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </main>
+    <script>
+      const pages = [
+        {
+          id: "ampli",
+          label: "Ampli By Fuzzr",
+          url: "https://resonanz.com.br/login",
+        },
+        {
+          id: "tailor",
+          label: "Tailor Made",
+          url: "https://tailordash.netlify.app/",
+        },
+        {
+          id: "dashboard",
+          label: "Dashboard",
+          url: "https://theoqueiroz.github.io/dashboard/",
+        },
+        {
+          id: "funil",
+          label: "Funil",
+          url: "https://ampli-984923560008.us-central1.run.app/",
+        },
+      ];
+
+      const frame = document.getElementById("hub-frame");
+      const navLinks = Array.from(document.querySelectorAll("nav a[data-page]"));
+      const header = document.querySelector("header");
+
+      const pageMap = pages.reduce((map, page) => {
+        map[page.id] = page;
+        return map;
+      }, {});
+
+      function selectPage(pageId) {
+        const page = pageMap[pageId];
+        if (!page) {
+          return;
+        }
+
+        frame.src = page.url;
+        frame.title = `Visualização da página: ${page.label}`;
+        document.title = `Fuzzr Hub — ${page.label}`;
+
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.dataset.page === pageId);
+        });
+
+        updateHeaderHeight();
+      }
+
+      function updateHeaderHeight() {
+        const headerHeight = header?.offsetHeight ?? 0;
+        document.documentElement.style.setProperty("--header-height", `${headerHeight}px`);
+        document.body.style.paddingTop = `${headerHeight}px`;
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          selectPage(link.dataset.page);
+        });
+      });
+
+      window.addEventListener("resize", updateHeaderHeight);
+
+      updateHeaderHeight();
+      selectPage(pages[0].id);
+    </script>
+  </body>
+</html>
